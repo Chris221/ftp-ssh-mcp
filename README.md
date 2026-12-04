@@ -10,7 +10,7 @@ An MCP server for working with a single remote host over FTP, FTPS, SFTP, and SS
 
 ## Install
 
-Published to npm and run with `npx` — there is nothing to clone or build. Requires Node 20 or newer. Works on Windows, macOS and Linux.
+Published to npm and run with `npx` — there is nothing to clone or build. Requires Node 22.12 or newer. Works on Windows, macOS and Linux.
 
 ### 1. Add it to your MCP client
 

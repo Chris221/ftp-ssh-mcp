@@ -18,7 +18,7 @@ jobs:
           # 24, not 22: OIDC trusted publishing (`npm publish --provenance`
           # with no NODE_AUTH_TOKEN) requires npm >= 11.5.1, and setup-node's
           # Node 22 still ships npm 10.x — the first tag push would have failed
-          # with ENEEDAUTH. ci.yml's matrix is unaffected and still covers 20.
+          # with ENEEDAUTH. ci.yml's matrix is unaffected and covers 22, 24 and 26.
           node-version: 24
           registry-url: https://registry.npmjs.org
           # No dependency cache here. The cache is shared with PR runs, and a
