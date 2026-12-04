@@ -37,9 +37,9 @@ jobs:
           cache: npm
       - run: npm ci
       # Runtime dependencies only: a dev-only advisory cannot reach an installed
-      # user. --audit-level=high rather than the default because the MCP SDK
-      # currently pulls in two MODERATE @hono/node-server advisories that are
-      # unreachable over stdio (this server never starts an HTTP listener) and
-      # have no upstream fix short of a breaking SDK downgrade. Anything high or
-      # critical still fails the build.
+      # user. --audit-level=high rather than the default because moderate
+      # advisories deep in the MCP SDK's tree have in the past been unreachable
+      # over stdio (two @hono/node-server ones, until 2.0.0) with no upstream
+      # fix short of a breaking SDK downgrade; one of those must not block a
+      # release. Anything high or critical still fails the build.
       - run: npm audit --omit=dev --audit-level=high
