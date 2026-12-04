@@ -185,15 +185,21 @@ describe("sshRun (transport level)", () => {
     expect(server.execCommands[0]).not.toContain(sql);
   });
 
+  // SSH_TIMEOUT_MS is also ssh2's readyTimeout, so it bounds the HANDSHAKE as
+  // well as the command. The timeout tests below therefore leave it at 2000:
+  // a handshake on a busy CI runner can take several hundred ms, and at 150 it
+  // timed out before exec ever ran. They also match sshRun's own message, not
+  // just /timed out/ — ssh2's "Timed out while waiting for handshake" would
+  // otherwise satisfy the assertion without the command timer ever firing.
   it("times out and rejects when the remote process never responds", async () => {
-    const cfg = resolveConfig(baseEnv(server.port, { SSH_TIMEOUT_MS: "150" }));
+    const cfg = resolveConfig(baseEnv(server.port, { SSH_TIMEOUT_MS: "2000" }));
     server.onExec = () => {
       // Deliberately never call stream.exit()/end() — simulates a hung
       // remote process. sshRun's own setTimeout must fire and close the
       // stream rather than hanging the test (or the whole suite) forever.
     };
 
-    await expect(sshRun(cfg.ssh, "echo hi")).rejects.toThrow(/timed out/i);
+    await expect(sshRun(cfg.ssh, "echo hi")).rejects.toThrow(/^Command timed out/);
   });
 
   it("closes the remote command's stdin even when no stdin is supplied", async () => {
@@ -285,12 +291,14 @@ describe("sshRun (transport level)", () => {
     const { default: Protocol } = await import("ssh2/lib/protocol/Protocol.js");
     const spy = vi.spyOn(Protocol.prototype, "signal");
     try {
-      const cfg = resolveConfig(baseEnv(server.port, { SSH_TIMEOUT_MS: "150" }));
+      // 2000, and the exact message: see the note above the previous
+      // timeout test.
+      const cfg = resolveConfig(baseEnv(server.port, { SSH_TIMEOUT_MS: "2000" }));
       server.onExec = () => {
         // Hang forever; the timeout is the subject under test.
       };
 
-      await expect(sshRun(cfg.ssh, "echo hi")).rejects.toThrow(/timed out/i);
+      await expect(sshRun(cfg.ssh, "echo hi")).rejects.toThrow(/^Command timed out/);
 
       const sent = spy.mock.calls.map(([, name]) => name);
       expect(sent).toContain("KILL");
