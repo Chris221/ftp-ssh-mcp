@@ -1,4 +1,4 @@
-// Wire-level FTP tests against a real ftp-srv instance on localhost. Plain
+// Wire-level FTP tests against a real FTP server (@electerm/ftp-srv) on localhost. Plain
 // FTP, because the point is to exercise the adapter and the guards, not TLS.
 //
 // The tool-layer tests below reuse test/fixtures/tool-runner.mjs (buildTools)
@@ -204,7 +204,7 @@ describe("safety clamps at the wire", () => {
   });
 });
 
-// The FTP login directory is whatever PWD reports after login. ftp-srv takes it
+// The FTP login directory is whatever PWD reports after login. The server takes it
 // as `cwd` on the login resolve, so the fixture can report something other than
 // "/" and prove the client actually asked.
 describe("tilde base dir", () => {
