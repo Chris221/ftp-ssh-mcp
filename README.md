@@ -22,7 +22,7 @@ Published to npm and run with `npx` — there is nothing to clone or build. Requ
 ```json
 {
   "mcpServers": {
-    "remote": { "command": "npx", "args": ["-y", "ftp-ssh-mcp@1"] }
+    "remote": { "command": "npx", "args": ["-y", "ftp-ssh-mcp@2"] }
   }
 }
 ```
@@ -32,7 +32,7 @@ Windows:
 ```json
 {
   "mcpServers": {
-    "remote": { "command": "cmd", "args": ["/c", "npx", "-y", "ftp-ssh-mcp@1"] }
+    "remote": { "command": "cmd", "args": ["/c", "npx", "-y", "ftp-ssh-mcp@2"] }
   }
 }
 ```
@@ -67,7 +67,7 @@ VS Code uses `servers`, **not** `mcpServers`:
 ```json
 {
   "servers": {
-    "remote": { "command": "npx", "args": ["-y", "ftp-ssh-mcp@1"] }
+    "remote": { "command": "npx", "args": ["-y", "ftp-ssh-mcp@2"] }
   }
 }
 ```
@@ -82,7 +82,7 @@ Codex uses TOML with a snake_case `mcp_servers` table:
 ```toml
 [mcp_servers.remote]
 command = "npx"
-args = ["-y", "ftp-ssh-mcp@1"]
+args = ["-y", "ftp-ssh-mcp@2"]
 ```
 
 Windows:
@@ -90,10 +90,10 @@ Windows:
 ```toml
 [mcp_servers.remote]
 command = "cmd"
-args = ["/c", "npx", "-y", "ftp-ssh-mcp@1"]
+args = ["/c", "npx", "-y", "ftp-ssh-mcp@2"]
 ```
 
-Or add it from the shell: `codex mcp add remote -- npx -y ftp-ssh-mcp@1`
+Or add it from the shell: `codex mcp add remote -- npx -y ftp-ssh-mcp@2`
 
 </details>
 
@@ -117,7 +117,7 @@ If your client has no project directory (Claude Desktop), or you want several se
   "mcpServers": {
     "prod": {
       "command": "npx",
-      "args": ["-y", "ftp-ssh-mcp@1"],
+      "args": ["-y", "ftp-ssh-mcp@2"],
       "env": { "MCP_ENV_FILE": "/absolute/path/to/.env.prod" }
     }
   }
@@ -154,7 +154,7 @@ See [`.env.example`](./.env.example) for every variable and Configuration below 
 ### 3. Check it before you rely on it
 
 ```bash
-npx -y ftp-ssh-mcp@1 --selftest
+npx -y ftp-ssh-mcp@2 --selftest
 ```
 
 Run it from the directory holding your `.env`. It resolves configuration, registers tools and prints a one-line summary — **without opening a connection** — then exits. Use it to confirm the right capabilities came up before wiring the server into a client:
@@ -282,20 +282,16 @@ None of this makes the remote host a sandbox. An allowed command still runs with
 
 Found a security problem? Please report it privately — see [SECURITY.md](./SECURITY.md).
 
-### Known advisories
+### Dependency advisories
 
-`npm install ftp-ssh-mcp` currently reports **two moderate advisories** for
-`@hono/node-server`, pulled in transitively by `@modelcontextprotocol/sdk`. They
-concern path traversal in that package's static-file server on Windows. This
-server talks JSON-RPC over stdio and never starts an HTTP listener, so that code
-path is not reachable here, and the only "fix" npm offers is a breaking downgrade
-of the SDK. CI runs `npm audit --omit=dev --audit-level=high`, which passes today
-while still failing the build on anything high or critical. The advisories will
-clear when the SDK updates its dependency.
+Every push and pull request runs `npm audit --omit=dev --audit-level=high`, so a
+high or critical advisory in anything `npm install ftp-ssh-mcp` installs fails the
+build. Development tooling (the test FTP and SSH servers, the test runner) is never
+installed for users, so advisories there cannot reach you.
 
 ## Troubleshooting
 
-Start with `npx -y ftp-ssh-mcp@1 --selftest` from the directory holding your `.env`. It reproduces everything the server does at startup except connecting, so it separates a configuration problem from a network or credentials one.
+Start with `npx -y ftp-ssh-mcp@2 --selftest` from the directory holding your `.env`. It reproduces everything the server does at startup except connecting, so it separates a configuration problem from a network or credentials one.
 
 | Symptom | Cause |
 | --- | --- |
